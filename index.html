@@ -1002,6 +1002,7 @@
          MISCHIEVOUS "NO" BUTTON BEHAVIOR
       -------------------------------------------------- */
       let lastMoveTime = 0;
+      let hoverChaosTimer = null;
 
       function moveNoButtonRandom() {
         if (!noBtn) return;
@@ -1015,6 +1016,7 @@
         const minX = padding;
         const minY = padding;
 
+        // Random position, gently biased away from extreme corners
         const x = Math.random() * (maxX - minX) + minX;
         const y = Math.random() * (maxY - minY) + minY;
 
@@ -1024,9 +1026,26 @@
         lastMoveTime = performance.now();
       }
 
-      // Move on hover
+      // Move on hover + trigger a short burst of chaotic movement
       noBtn.addEventListener("mouseenter", () => {
         moveNoButtonRandom();
+
+        if (hoverChaosTimer) {
+          clearTimeout(hoverChaosTimer);
+          hoverChaosTimer = null;
+        }
+
+        const start = performance.now();
+
+        function chaosHop() {
+          const now = performance.now();
+          // Keep hopping for ~1.5 seconds after hover starts
+          if (now - start > 1500) return;
+          moveNoButtonRandom();
+          hoverChaosTimer = setTimeout(chaosHop, 260);
+        }
+
+        hoverChaosTimer = setTimeout(chaosHop, 260);
       });
 
       // Escape when cursor is within 80px
