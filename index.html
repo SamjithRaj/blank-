@@ -525,7 +525,8 @@
       font-weight: 500;
       box-shadow: 0 10px 26px rgba(214, 127, 156, 0.5);
       min-width: 4.5rem;
-      position: fixed; /* for mischief movement */
+      /* Start beside YES in normal flow; JS will switch to fixed on first hover */
+      position: relative;
     }
 
     .btn-no:hover {
@@ -1000,9 +1001,12 @@
 
       /* --------------------------------------------------
          MISCHIEVOUS "NO" BUTTON BEHAVIOR
+         - Starts beside YES (normal layout).
+         - ONLY moves on hover.
+         - Teleports instantly on every hover so it is
+           effectively impossible to click.
       -------------------------------------------------- */
-      let lastMoveTime = 0;
-      let hoverChaosTimer = null;
+      let noBtnFloating = false;
 
       function moveNoButtonRandom() {
         if (!noBtn) return;
@@ -1016,87 +1020,26 @@
         const minX = padding;
         const minY = padding;
 
-        // Random position, gently biased away from extreme corners
         const x = Math.random() * (maxX - minX) + minX;
         const y = Math.random() * (maxY - minY) + minY;
 
         noBtn.style.left = x + "px";
         noBtn.style.top = y + "px";
-
-        lastMoveTime = performance.now();
       }
 
-      // Move on hover + trigger a short burst of chaotic movement
+      // On first hover, detach from layout (fixed) and then
+      // immediately teleport on every hover event.
       noBtn.addEventListener("mouseenter", () => {
-        moveNoButtonRandom();
-
-        if (hoverChaosTimer) {
-          clearTimeout(hoverChaosTimer);
-          hoverChaosTimer = null;
-        }
-
-        const start = performance.now();
-
-        function chaosHop() {
-          const now = performance.now();
-          // Keep hopping for ~1.5 seconds after hover starts
-          if (now - start > 1500) return;
-          moveNoButtonRandom();
-          hoverChaosTimer = setTimeout(chaosHop, 260);
-        }
-
-        hoverChaosTimer = setTimeout(chaosHop, 260);
-      });
-
-      // Escape when cursor is within 80px
-      window.addEventListener("mousemove", (e) => {
-        if (!noBtn.offsetParent) return;
-        const now = performance.now();
-        if (now - lastMoveTime < 150) return;
-
-        const rect = noBtn.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const dist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
-
-        const threshold = 80; // requested proximity
-        if (dist < threshold) {
-          moveNoButtonRandom();
-        }
-      });
-
-      // For touch: tap near the NO button makes it jump
-      window.addEventListener(
-        "touchstart",
-        (e) => {
-          const touch = e.touches[0];
-          if (!touch || !noBtn.offsetParent) return;
-
+        if (!noBtnFloating) {
           const rect = noBtn.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const centerY = rect.top + rect.height / 2;
-          const dist = Math.hypot(touch.clientX - centerX, touch.clientY - centerY);
-          const threshold = 90;
+          noBtn.style.position = "fixed";
+          noBtn.style.left = rect.left + "px";
+          noBtn.style.top = rect.top + "px";
+          noBtnFloating = true;
+        }
 
-          if (dist < threshold) {
-            moveNoButtonRandom();
-          }
-        },
-        { passive: true }
-      );
-
-      // If somehow clicked: playful alert + jump
-      noBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        alert("Oops. Nice try, Grhitha 😌 Try Again.");
+        // Instant teleport with almost no delay
         moveNoButtonRandom();
-      });
-
-      // Initial placement after layout
-      window.addEventListener("load", () => {
-        setTimeout(() => {
-          moveNoButtonRandom();
-        }, 700);
       });
 
       /* --------------------------------------------------
@@ -1141,7 +1084,7 @@
         // Replace main content with final celebration text
         mainContent.innerHTML = `
           <h1 class="celebrate-text-main">
-            SHE SAID YESSSS 💖😭
+            Muehehehehe <333333333
             <div class="sparkle-burst"></div>
           </h1>
           <p class="celebrate-sub">
