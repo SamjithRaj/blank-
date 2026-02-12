@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Sam's Love Protocol 💖</title>
+  <title>Chirkut's Love Protocol 💖</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Google Fonts -->
@@ -130,7 +130,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.6s ease;
-      z-index: 5;
+      z-index: 4;
     }
 
     #fadeOverlay.active {
@@ -525,13 +525,39 @@
       font-weight: 500;
       box-shadow: 0 10px 26px rgba(214, 127, 156, 0.5);
       min-width: 4.5rem;
-      /* Start beside YES in normal flow; JS will switch to fixed on first hover */
       position: relative;
-      z-index: 6; /* keep above cards when it starts teleporting */
+      z-index: 9999;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      display: inline-block;
+    }
+
+    /* When floating, we'll apply fixed positioning */
+    .btn-no.floating {
+      position: fixed !important;
+      z-index: 99999 !important;
+      display: block !important;
+      pointer-events: auto !important;
+      background: #ffffff !important;
+      color: #ff3b6b !important;
+      padding: 0.9rem 2.1rem !important;
+      border-radius: 999px !important;
+      font-size: 1.02rem !important;
+      font-weight: 500 !important;
+      min-width: 4.5rem !important;
+      white-space: nowrap !important;
+      animation: noPulseGlow 1.5s ease-in-out infinite !important;
+    }
+
+    @keyframes noPulseGlow {
+      0%, 100% {
+        box-shadow: 0 10px 26px rgba(214, 127, 156, 0.5), 0 0 20px rgba(255, 59, 107, 0.6);
+      }
+      50% {
+        box-shadow: 0 14px 32px rgba(214, 127, 156, 0.7), 0 0 40px rgba(255, 59, 107, 0.9);
+      }
     }
 
     .btn-no:hover {
-      transform: translateY(-1px);
       box-shadow: 0 14px 32px rgba(214, 127, 156, 0.6);
     }
 
@@ -1001,47 +1027,121 @@
       }
 
       /* --------------------------------------------------
-         MISCHIEVOUS "NO" BUTTON BEHAVIOR
-         - Starts beside YES (normal layout).
-         - ONLY moves on hover.
-         - Teleports instantly on every hover so it is
-           effectively impossible to click.
+         IMPROVED "NO" BUTTON BEHAVIOR
+         - Teleports instantly on hover to a random visible location
+         - Stays on screen and visible at all times
+         - Creates a fun, impossible-to-click gimmick
       -------------------------------------------------- */
       let noBtnFloating = false;
+      let lastPosition = null;
 
       function moveNoButtonRandom() {
         if (!noBtn) return;
 
-        // Keep it comfortably inside the viewport so it never
-        // disappears off-screen.
-        const padding = 100;
-        const btnWidth = noBtn.offsetWidth || 80;
-        const btnHeight = noBtn.offsetHeight || 36;
+        // Get viewport dimensions
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
 
-        const maxX = window.innerWidth - btnWidth - padding;
-        const maxY = window.innerHeight - btnHeight - padding;
+        // Use fixed dimensions for the button to ensure consistency
+        const btnWidth = 120;  // Slightly larger to be safe
+        const btnHeight = 60;  // Slightly larger to be safe
+
+        // Define safe zone with generous padding
+        const padding = 100;
+        
+        // Calculate boundaries
         const minX = padding;
         const minY = padding;
+        const maxX = viewportWidth - btnWidth - padding;
+        const maxY = viewportHeight - btnHeight - padding;
 
-        const x = Math.random() * (maxX - minX) + minX;
-        const y = Math.random() * (maxY - minY) + minY;
-
-        noBtn.style.left = x + "px";
-        noBtn.style.top = y + "px";
-      }
-
-      // On first hover, detach from layout (fixed) and then
-      // immediately teleport on every hover event.
-      noBtn.addEventListener("mouseenter", () => {
-        if (!noBtnFloating) {
-          const rect = noBtn.getBoundingClientRect();
-          noBtn.style.position = "fixed";
-          noBtn.style.left = rect.left + "px";
-          noBtn.style.top = rect.top + "px";
-          noBtnFloating = true;
+        // Safety check - if viewport too small, center the button
+        if (maxX <= minX || maxY <= minY || viewportWidth < 400 || viewportHeight < 400) {
+          const centerX = (viewportWidth - btnWidth) / 2;
+          const centerY = (viewportHeight - btnHeight) / 2;
+          noBtn.style.left = centerX + "px";
+          noBtn.style.top = centerY + "px";
+          lastPosition = { x: centerX, y: centerY };
+          return;
         }
 
-        // Instant teleport with almost no delay
+        // Generate new position that's different from last position
+        let x, y;
+        let attempts = 0;
+        do {
+          x = minX + Math.random() * (maxX - minX);
+          y = minY + Math.random() * (maxY - minY);
+          attempts++;
+          
+          // If we've tried too many times, just use this position
+          if (attempts > 10) break;
+          
+          // Make sure new position is at least 150px away from last position
+        } while (lastPosition && 
+                 Math.sqrt(Math.pow(x - lastPosition.x, 2) + Math.pow(y - lastPosition.y, 2)) < 150);
+
+        // Apply ALL positioning and visibility properties with !important
+        noBtn.style.setProperty('position', 'fixed', 'important');
+        noBtn.style.setProperty('left', x + 'px', 'important');
+        noBtn.style.setProperty('top', y + 'px', 'important');
+        noBtn.style.setProperty('right', 'auto', 'important');
+        noBtn.style.setProperty('bottom', 'auto', 'important');
+        noBtn.style.setProperty('opacity', '1', 'important');
+        noBtn.style.setProperty('visibility', 'visible', 'important');
+        noBtn.style.setProperty('display', 'inline-block', 'important');
+        noBtn.style.setProperty('z-index', '99999', 'important');
+        noBtn.style.setProperty('pointer-events', 'auto', 'important');
+        noBtn.style.setProperty('transform', 'translate(0, 0)', 'important');
+        noBtn.style.setProperty('width', 'auto', 'important');
+        noBtn.style.setProperty('height', 'auto', 'important');
+        
+        // Ensure content is visible
+        noBtn.textContent = 'NO 🙄';
+        
+        lastPosition = { x, y };
+        
+        // Debug log to verify positioning
+        console.log('NO button moved to:', x.toFixed(2), y.toFixed(2), 'Viewport:', viewportWidth, viewportHeight);
+        console.log('Button element exists:', !!noBtn, 'Visible:', noBtn.offsetWidth > 0 && noBtn.offsetHeight > 0);
+      }
+
+      // Listen to mouseenter for teleportation
+      // Use throttled mousemove to prevent too-frequent updates
+      let lastMoveTime = 0;
+      const moveThrottle = 200; // milliseconds between moves
+
+      noBtn.addEventListener("mouseenter", handleNoButtonHover);
+      noBtn.addEventListener("mousemove", (e) => {
+        const now = Date.now();
+        if (now - lastMoveTime > moveThrottle) {
+          lastMoveTime = now;
+          handleNoButtonHover();
+        }
+      });
+
+      function handleNoButtonHover() {
+        // On first hover, convert to fixed positioning
+        if (!noBtnFloating) {
+          const rect = noBtn.getBoundingClientRect();
+          noBtn.classList.add("floating");
+          noBtn.style.left = rect.left + "px";
+          noBtn.style.top = rect.top + "px";
+          lastPosition = { x: rect.left, y: rect.top };
+          noBtnFloating = true;
+          
+          // Small delay before first teleport so user sees it disappear
+          setTimeout(() => {
+            moveNoButtonRandom();
+          }, 50);
+        } else {
+          // Instantly teleport to new random position
+          moveNoButtonRandom();
+        }
+      }
+
+      // Optional: Also teleport on click attempts (just in case someone gets lucky)
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
         moveNoButtonRandom();
       });
 
