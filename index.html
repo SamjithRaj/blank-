@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Chirkut's Love Protocol 💖</title>
+  <title>Sam's Love Protocol 💖</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Google Fonts -->
@@ -527,6 +527,7 @@
       min-width: 4.5rem;
       /* Start beside YES in normal flow; JS will switch to fixed on first hover */
       position: relative;
+      z-index: 6; /* keep above cards when it starts teleporting */
     }
 
     .btn-no:hover {
@@ -1011,7 +1012,9 @@
       function moveNoButtonRandom() {
         if (!noBtn) return;
 
-        const padding = 24;
+        // Keep it comfortably inside the viewport so it never
+        // disappears off-screen.
+        const padding = 100;
         const btnWidth = noBtn.offsetWidth || 80;
         const btnHeight = noBtn.offsetHeight || 36;
 
@@ -1084,7 +1087,7 @@
         // Replace main content with final celebration text
         mainContent.innerHTML = `
           <h1 class="celebrate-text-main">
-            Muehehehehe <333333333
+            SHE SAID YESSSS 💖😭
             <div class="sparkle-burst"></div>
           </h1>
           <p class="celebrate-sub">
