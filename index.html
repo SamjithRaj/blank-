@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chirkut's Love Protocol 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* --------------------------------------------------
+       GLOBAL STYLES & VARIABLES
+    -------------------------------------------------- */
+    :root {
+      --blush-light: #ffe6f2;
+      --blush: #ffcad9;
+      --blush-deep: #ff9bbd;
+      --red-soft: #ff5a88;
+      --red-strong: #ff3b6b;
+      --white: #ffffff;
+
+      --bg-main: radial-gradient(circle at top left, #fff5fb 0, transparent 55%),
+                 radial-gradient(circle at bottom right, #ffe3f1 0, transparent 55%),
+                 linear-gradient(135deg, #ffe6f2 0%, #ffd1e8 45%, #ffc4e0 70%, #ffeaf7 100%);
+      --bg-countdown: radial-gradient(circle at top, #ffd8eb 0, transparent 60%),
+                      radial-gradient(circle at bottom, #ffbddb 0, transparent 60%),
+                      linear-gradient(135deg, #ffc0d6, #ff99ba);
+      --bg-celebrate: radial-gradient(circle at top left, #ffe5ee 0, transparent 55%),
+                      radial-gradient(circle at bottom right, #ffd1ea 0, transparent 55%),
+                      linear-gradient(135deg, #ff5a88 0%, #ff3b6b 30%, #ff8aa2 65%, #ffe6f2 100%);
+      --shadow-soft: 0 18px 45px rgba(255, 90, 136, 0.35);
+      --transition-fast: 0.25s ease;
+      --transition-med: 0.5s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #3b1b26;
+      background: var(--bg-main);
+      overflow: hidden;
+      position: relative;
+      transition: background 1.4s ease, transform 1.4s ease;
+    }
+
+    body.phase-countdown {
+      background: var(--bg-countdown);
+    }
+
+    body.phase-main {
+      background: var(--bg-main);
+    }
+
+    body.phase-celebrate {
+      background: var(--bg-celebrate);
+      transform: scale(1.02); /* gentle zoom-in */
+    }
+
+    /* Sparkle overlay for aesthetic vibes */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0, transparent 55%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.35) 0, transparent 58%);
+      background-size: 180px 180px, 260px 260px;
+      mix-blend-mode: screen;
+      opacity: 0.6;
+      animation: sparkleDrift 24s linear infinite;
+      z-index: 1;
+    }
+
+    body::after {
+      opacity: 0.35;
+      animation-duration: 32s;
+      animation-direction: reverse;
+    }
+
+    @keyframes sparkleDrift {
+      0%   { transform: translate3d(0, 0, 0); }
+      50%  { transform: translate3d(-25px, 18px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Fullscreen centering wrapper for each phase */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+      transition:
+        opacity var(--transition-med),
+        transform var(--transition-med);
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Fade overlay for cinematic transitions */
+    #fadeOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0, rgba(255, 204, 220, 0.8) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 5;
+    }
+
+    #fadeOverlay.active {
+      opacity: 1;
+    }
+
+    /* --------------------------------------------------
+       FLOATING HEART PARTICLES (BACKGROUND)
+    -------------------------------------------------- */
+    #floatingHeartsLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-floating {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      color: #ff6b9d;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 6px rgba(255, 107, 157, 0.8));
+      animation: heartFloat 14s linear infinite;
+    }
+
+    .heart-floating span {
+      display: inline-block;
+      width: 100%;
+      height: 100%;
+      font-size: 16px;
+      transform: rotate(-8deg);
+    }
+
+    @keyframes heartFloat {
+      0% {
+        transform: translate3d(0, 100vh, 0) scale(0.8);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      50% {
+        transform: translate3d(-12px, 40vh, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(14px, -10vh, 0) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Additional hearts for celebration */
+    .celebrate-heart-burst {
+      position: absolute;
+      font-size: 22px;
+      animation: heartBurst 5s ease-in-out forwards;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+    }
+
+    @keyframes heartBurst {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.3);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      70% {
+        transform: translate3d(-15px, -45vh, 0) scale(1.2);
+      }
+      100% {
+        transform: translate3d(20px, -90vh, 0) scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    /* --------------------------------------------------
+       PHASE 1: LOADING SCREEN
+    -------------------------------------------------- */
+    .loading-card {
+      max-width: 520px;
+      width: min(92vw, 520px);
+      padding: 2.2rem 1.8rem 2.4rem;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loading-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top left, rgba(255, 177, 210, 0.2) 0, transparent 60%),
+        radial-gradient(circle at bottom right, rgba(255, 120, 168, 0.18) 0, transparent 60%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .loading-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .loading-title {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(1.8rem, 3vw + 1rem, 2.4rem);
+      color: var(--red-strong);
+      margin-bottom: 0.8rem;
+      text-shadow: 0 6px 18px rgba(255, 59, 107, 0.4);
+    }
+
+    .loading-sub {
+      font-size: 0.98rem;
+      color: #7b4458;
+      margin-bottom: 1.8rem;
+    }
+
+    .dots {
+      display: inline-block;
+      width: 1.3em;
+      text-align: left;
+    }
+
+    .dots span {
+      opacity: 0;
+      animation: dots 1.2s infinite;
+      display: inline-block;
+    }
+
+    .dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dots {
+      0%, 20% { opacity: 0; }
+      40%     { opacity: 1; }
+      100%    { opacity: 0; }
+    }
+
+    .progress-wrapper {
+      width: 100%;
+      background: #ffeaf3;
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: inset 0 0 0 1px rgba(255, 153, 186, 0.4);
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5a88, #ff3b6b);
+      box-shadow: 0 0 12px rgba(255, 72, 122, 0.85);
+      transition: width 0.15s linear;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      color: #aa5a73;
+      margin-top: 0.1rem;
+    }
+
+    /* --------------------------------------------------
+       PHASE 2: COUNTDOWN SCREEN
+    -------------------------------------------------- */
+    .countdown-wrapper {
+      max-width: 640px;
+      width: min(92vw, 640px);
+      padding: 2.4rem 1.8rem 2.8rem;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 30px;
+      box-shadow: 0 18px 48px rgba(255, 87, 136, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .countdown-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top right, rgba(255, 188, 210, 0.25) 0, transparent 60%),
+        radial-gradient(circle at bottom left, rgba(255, 120, 169, 0.22) 0, transparent 60%);
+      opacity: 0.9;
+    }
+
+    .countdown-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .countdown-title {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(1.9rem, 3vw + 1.2rem, 2.6rem);
+      color: var(--red-strong);
+      margin-bottom: 1.2rem;
+      text-shadow: 0 8px 22px rgba(255, 59, 107, 0.4);
+    }
+
+    .countdown-number {
+      font-size: clamp(4rem, 10vw, 5.8rem);
+      font-weight: 700;
+      color: #ff2f69;
+      text-shadow:
+        0 12px 30px rgba(227, 39, 99, 0.65),
+        0 0 18px rgba(255, 192, 214, 0.9);
+      margin-top: 1rem;
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    .count-animate {
+      animation: countdownPop 0.9s ease-out forwards;
+    }
+
+    @keyframes countdownPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.4) translateY(18px);
+      }
+      45% {
+        opacity: 1;
+        transform: scale(1.05) translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.7) translateY(-12px);
+      }
+    }
+
+    /* Screen shake for dramatic "1" */
+    .shake {
+      animation: shake 0.45s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%   { transform: translate(0, 0); }
+      20%  { transform: translate(-6px, 3px); }
+      40%  { transform: translate(5px, -4px); }
+      60%  { transform: translate(-4px, 5px); }
+      80%  { transform: translate(4px, -3px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Subtle pulsing background during countdown */
+    body.phase-countdown .screen-countdown.active {
+      animation: bgPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.015); }
+    }
+
+    /* --------------------------------------------------
+       PHASE 3: MAIN PROPOSAL SCREEN
+    -------------------------------------------------- */
+    .main-card {
+      max-width: 720px;
+      width: min(94vw, 720px);
+      padding: 2.6rem 2rem 3.2rem;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 32px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top left, rgba(255, 177, 210, 0.2) 0, transparent 60%),
+        radial-gradient(circle at bottom right, rgba(255, 120, 168, 0.18) 0, transparent 60%);
+      opacity: 0.9;
+    }
+
+    .main-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .main-heading {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(2.2rem, 3.9vw + 1.2rem, 3.1rem);
+      color: var(--red-strong);
+      margin-bottom: 0.7rem;
+      text-shadow:
+        0 8px 24px rgba(255, 59, 107, 0.6),
+        0 0 18px rgba(255, 192, 214, 0.9);
+    }
+
+    .main-sub {
+      font-size: 1.02rem;
+      color: #7b4458;
+      max-width: 520px;
+      margin: 0 auto 2rem;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(1rem, 4vw, 2rem);
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 999px;
+      font-size: 1.02rem;
+      padding: 0.9rem 2.1rem;
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        background 0.25s ease,
+        color 0.25s ease,
+        opacity 0.25s ease;
+    }
+
+    button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.25), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform: translateX(-40%);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    button:hover::after {
+      opacity: 1;
+      transform: translateX(20%);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff5a88, #ff3b6b);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 16px 36px rgba(255, 59, 107, 0.6);
+      animation: yesPulse 1.8s ease-in-out infinite;
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 20px 44px rgba(255, 59, 107, 0.7);
+    }
+
+    .btn-yes:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 10px 26px rgba(255, 59, 107, 0.55);
+    }
+
+    @keyframes yesPulse {
+      0%, 100% {
+        box-shadow: 0 12px 30px rgba(255, 59, 107, 0.6);
+        transform: translateY(0);
+      }
+      50% {
+        box-shadow: 0 16px 40px rgba(255, 59, 107, 0.8);
+        transform: translateY(-1px) scale(1.01);
+      }
+    }
+
+    .btn-no {
+      background: #ffffff;
+      color: #ff3b6b;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(214, 127, 156, 0.5);
+      min-width: 4.5rem;
+      position: fixed; /* for mischief movement */
+    }
+
+    .btn-no:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(214, 127, 156, 0.6);
+    }
+
+    .btn-no:active {
+      transform: translateY(0);
+      box-shadow: 0 9px 22px rgba(214, 127, 156, 0.45);
+    }
+
+    /* Subtle wiggle for NO button */
+    .btn-no.mischief-wiggle {
+      animation: noWiggle 1s ease-in-out infinite;
+    }
+
+    @keyframes noWiggle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25%      { transform: translateY(-1px) rotate(-2deg); }
+      50%      { transform: translateY(1px) rotate(2deg); }
+      75%      { transform: translateY(-0.5px) rotate(-1deg); }
+    }
+
+    /* --------------------------------------------------
+       CONFETTI CANVAS
+    -------------------------------------------------- */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* --------------------------------------------------
+       CELEBRATION TEXT AFTER YES
+    -------------------------------------------------- */
+    .celebrate-text-main {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(2.3rem, 4.2vw + 1.4rem, 3.6rem);
+      color: var(--white);
+      text-shadow:
+        0 12px 32px rgba(176, 16, 68, 0.9),
+        0 0 22px rgba(255, 227, 246, 0.95);
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .celebrate-sub {
+      font-size: 1.05rem;
+      color: #ffe7f2;
+      text-shadow: 0 0 16px rgba(255, 143, 191, 0.9);
+      margin-bottom: 0.4rem;
+    }
+
+    .celebrate-sub-small {
+      font-size: 0.96rem;
+      color: #ffeef7;
+      opacity: 0.96;
+    }
+
+    /* Sparkle burst around final text */
+    .sparkle-burst {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0) 70%);
+      opacity: 0;
+      animation: sparklePop 1.8s ease-out forwards;
+    }
+
+    @keyframes sparklePop {
+      0% {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+      30% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    /* Utility */
+    .hidden {
+      display: none !important;
+    }
+
+    /* --------------------------------------------------
+       RESPONSIVE TWEAKS
+    -------------------------------------------------- */
+    @media (max-width: 600px) {
+      .loading-card,
+      .countdown-wrapper,
+      .main-card {
+        padding: 2rem 1.4rem 2.6rem;
+        border-radius: 24px;
+      }
+
+      .btn-row {
+        gap: 1rem;
+      }
+
+      button {
+        padding: 0.75rem 1.7rem;
+      }
+    }
+
+    @media (max-height: 580px) {
+      .screen {
+        align-items: flex-start;
+        padding-top: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body class="phase-loading">
+  <!-- Cinematic fade overlay between phases -->
+  <div id="fadeOverlay"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Always-on floating hearts layer -->
+  <div id="floatingHeartsLayer"></div>
+
+  <!-- Celebration extra hearts (on yes) -->
+  <div id="celebrateHearts"></div>
+
+  <!-- PHASE 1: LOADING SCREEN -->
+  <section class="screen screen-loading active" id="phaseLoading">
+    <div class="loading-card">
+      <div class="loading-inner">
+        <h1 class="loading-title">Initializing Love Protocol 💖</h1>
+        <p class="loading-sub">
+          Loading Grhitha's Destiny
+          <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+        </p>
+
+        <div class="progress-wrapper">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% complete • calibrating heartbeats</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 2: DRAMATIC COUNTDOWN -->
+  <section class="screen screen-countdown" id="phaseCountdown">
+    <div class="countdown-wrapper">
+      <div class="countdown-inner">
+        <h2 class="countdown-title">Final Question Unlocking In...</h2>
+        <div class="countdown-number" id="countdownNumber">5</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 3: MAIN PROPOSAL SCREEN -->
+  <section class="screen screen-main" id="phaseMain">
+    <div class="main-card">
+      <div class="main-inner" id="mainContent">
+        <!-- Initial proposal content -->
+        <h1 class="main-heading" id="mainHeading">Grhitha… 💖</h1>
+        <p class="main-sub" id="mainSub">
+          Will you officially make this Chirkut yours forever? 🥺
+        </p>
+        <div class="btn-row">
+          <button class="btn-yes" id="yesBtn" type="button">YES 💘</button>
+          <button class="btn-no mischief-wiggle" id="noBtn" type="button">NO 🙄</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      /* --------------------------------------------------
+         DOM ELEMENTS
+      -------------------------------------------------- */
+      const body = document.body;
+      const fadeOverlay = document.getElementById("fadeOverlay");
+
+      // Phases
+      const phaseLoading = document.getElementById("phaseLoading");
+      const phaseCountdown = document.getElementById("phaseCountdown");
+      const phaseMain = document.getElementById("phaseMain");
+
+      // Loading
+      const progressBar = document.getElementById("progressBar");
+      const progressText = document.getElementById("progressText");
+
+      // Countdown
+      const countdownNumber = document.getElementById("countdownNumber");
+
+      // Main
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const mainContent = document.getElementById("mainContent");
+      const mainHeading = document.getElementById("mainHeading");
+      const mainSub = document.getElementById("mainSub");
+
+      // Hearts & confetti
+      const floatingHeartsLayer = document.getElementById("floatingHeartsLayer");
+      const celebrateHearts = document.getElementById("celebrateHearts");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const ctx = confettiCanvas.getContext("2d");
+
+      /* --------------------------------------------------
+         HELPER: PHASE TRANSITIONS WITH FADE
+      -------------------------------------------------- */
+      function switchPhase(fromEl, toEl, newBodyClass) {
+        fadeOverlay.classList.add("active");
+        setTimeout(() => {
+          if (fromEl) fromEl.classList.remove("active");
+          if (toEl) toEl.classList.add("active");
+
+          body.classList.remove("phase-loading", "phase-countdown", "phase-main", "phase-celebrate");
+          if (newBodyClass) body.classList.add(newBodyClass);
+
+          // Remove fade after content swap
+          setTimeout(() => {
+            fadeOverlay.classList.remove("active");
+          }, 450);
+        }, 450);
+      }
+
+      /* --------------------------------------------------
+         PHASE 1: FAKE LOADING SEQUENCE
+      -------------------------------------------------- */
+      function startLoadingPhase() {
+        const duration = 4000; // 4 seconds
+        const start = performance.now();
+
+        function step(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const percent = Math.floor(progress * 100);
+
+          progressBar.style.width = percent + "%";
+
+          // Cute dynamic messages
+          let msg = "calibrating heartbeats";
+          if (percent > 20) msg = "buffering butterflies in stomach";
+          if (percent > 45) msg = "syncing smiles and eye contact";
+          if (percent > 70) msg = "encrypting cheesy lines";
+          if (percent > 90) msg = "finalizing love protocol";
+
+          progressText.textContent = percent + "% complete • " + msg;
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            // Small pause then transition to countdown
+            setTimeout(() => {
+              startCountdownPhase();
+            }, 400);
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      /* --------------------------------------------------
+         PHASE 2: COUNTDOWN LOGIC
+      -------------------------------------------------- */
+      function startCountdownPhase() {
+        switchPhase(phaseLoading, phaseCountdown, "phase-countdown");
+
+        const numbers = [5, 4, 3, 2, 1];
+        let idx = 0;
+
+        function showNext() {
+          if (idx >= numbers.length) {
+            // Move to main proposal
+            setTimeout(() => {
+              switchPhase(phaseCountdown, phaseMain, "phase-main");
+            }, 400);
+            return;
+          }
+
+          const val = numbers[idx];
+          countdownNumber.textContent = val;
+
+          // Restart animation by removing/adding class
+          countdownNumber.classList.remove("count-animate");
+          void countdownNumber.offsetWidth; // force reflow
+          countdownNumber.classList.add("count-animate");
+
+          // Shake screen on "1"
+          if (val === 1) {
+            phaseCountdown.classList.add("shake");
+            setTimeout(() => {
+              phaseCountdown.classList.remove("shake");
+            }, 500);
+          }
+
+          idx++;
+          setTimeout(showNext, 900); // sync with animation
+        }
+
+        setTimeout(showNext, 350);
+      }
+
+      /* --------------------------------------------------
+         BACKGROUND FLOATING HEART PARTICLES
+      -------------------------------------------------- */
+      function createInitialHearts(count) {
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.className = "heart-floating";
+          const span = document.createElement("span");
+          span.textContent = "❤";
+          el.appendChild(span);
+
+          const startX = Math.random() * 100;
+          const delay = (Math.random() * 16).toFixed(2);
+          const duration = 12 + Math.random() * 6;
+          const scale = 0.6 + Math.random() * 0.8;
+
+          el.style.left = startX + "vw";
+          el.style.animationDelay = -delay + "s";
+          el.style.animationDuration = duration + "s";
+          el.style.transform = "scale(" + scale + ")";
+
+          frag.appendChild(el);
+        }
+
+        floatingHeartsLayer.appendChild(frag);
+      }
+
+      function addCelebrationHearts(amount) {
+        for (let i = 0; i < amount; i++) {
+          const heart = document.createElement("div");
+          heart.className = "celebrate-heart-burst";
+          heart.textContent = Math.random() > 0.5 ? "💖" : "💕";
+
+          const left = Math.random() * 100;
+          const delay = (Math.random() * 3).toFixed(2);
+          const duration = 4 + Math.random() * 3;
+
+          heart.style.left = left + "vw";
+          heart.style.bottom = "-8vh";
+          heart.style.animationDelay = delay + "s";
+          heart.style.animationDuration = duration + "s";
+
+          celebrateHearts.appendChild(heart);
+
+          // Clean up after animation
+          setTimeout(() => heart.remove(), (parseFloat(delay) + duration + 1) * 1000);
+        }
+      }
+
+      /* --------------------------------------------------
+         CONFETTI IMPLEMENTATION (PURE JS / rAF)
+      -------------------------------------------------- */
+      let confettiPieces = [];
+      let confettiAnimationId = null;
+
+      function resizeCanvas() {
+        const ratio = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * ratio;
+        confettiCanvas.height = window.innerHeight * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function createConfettiPieces(count) {
+        const colors = ["#ffcad9", "#ff5a88", "#ff3b6b", "#ffe17b", "#ffffff"];
+        confettiPieces = [];
+
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * -window.innerHeight,
+            w: 6 + Math.random() * 6,
+            h: 8 + Math.random() * 10,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            speed: 1.5 + Math.random() * 3.5,
+            rotation: Math.random() * 360,
+            rotationSpeed: (Math.random() - 0.5) * 5,
+            opacity: 0.8 + Math.random() * 0.2
+          });
+        }
+      }
+
+      function drawConfetti() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        confettiPieces.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+      }
+
+      function updateConfetti() {
+        const gravity = 0.08;
+        const wind = 0.02 * Math.sin(Date.now() / 600);
+
+        confettiPieces.forEach((p) => {
+          p.y += p.speed + gravity * (p.h / 4);
+          p.x += wind * (p.y / 50);
+          p.rotation += p.rotationSpeed;
+
+          // Respawn at top when leaving bottom
+          if (p.y > window.innerHeight + 20) {
+            p.y = -20;
+            p.x = Math.random() * window.innerWidth;
+          }
+        });
+      }
+
+      function animateConfetti() {
+        updateConfetti();
+        drawConfetti();
+        confettiAnimationId = requestAnimationFrame(animateConfetti);
+      }
+
+      // Start confetti for a certain duration (ms)
+      function startConfetti(durationMs) {
+        createConfettiPieces(220);
+        if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+        let startTime = null;
+
+        function loop(timestamp) {
+          if (!startTime) startTime = timestamp;
+          const elapsed = timestamp - startTime;
+
+          updateConfetti();
+          // Gradually fade near the end
+          if (elapsed > durationMs * 0.7) {
+            const fadeFactor = 1 - (elapsed - durationMs * 0.7) / (durationMs * 0.3);
+            confettiPieces.forEach((p) => {
+              p.opacity = Math.max(0, p.opacity * fadeFactor);
+            });
+          }
+          drawConfetti();
+
+          if (elapsed < durationMs) {
+            confettiAnimationId = requestAnimationFrame(loop);
+          } else {
+            // Final clear
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            cancelAnimationFrame(confettiAnimationId);
+            confettiAnimationId = null;
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      /* --------------------------------------------------
+         MISCHIEVOUS "NO" BUTTON BEHAVIOR
+      -------------------------------------------------- */
+      let lastMoveTime = 0;
+
+      function moveNoButtonRandom() {
+        if (!noBtn) return;
+
+        const padding = 24;
+        const btnWidth = noBtn.offsetWidth || 80;
+        const btnHeight = noBtn.offsetHeight || 36;
+
+        const maxX = window.innerWidth - btnWidth - padding;
+        const maxY = window.innerHeight - btnHeight - padding;
+        const minX = padding;
+        const minY = padding;
+
+        const x = Math.random() * (maxX - minX) + minX;
+        const y = Math.random() * (maxY - minY) + minY;
+
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+
+        lastMoveTime = performance.now();
+      }
+
+      // Move on hover
+      noBtn.addEventListener("mouseenter", () => {
+        moveNoButtonRandom();
+      });
+
+      // Escape when cursor is within 80px
+      window.addEventListener("mousemove", (e) => {
+        if (!noBtn.offsetParent) return;
+        const now = performance.now();
+        if (now - lastMoveTime < 150) return;
+
+        const rect = noBtn.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dist = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+
+        const threshold = 80; // requested proximity
+        if (dist < threshold) {
+          moveNoButtonRandom();
+        }
+      });
+
+      // For touch: tap near the NO button makes it jump
+      window.addEventListener(
+        "touchstart",
+        (e) => {
+          const touch = e.touches[0];
+          if (!touch || !noBtn.offsetParent) return;
+
+          const rect = noBtn.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          const dist = Math.hypot(touch.clientX - centerX, touch.clientY - centerY);
+          const threshold = 90;
+
+          if (dist < threshold) {
+            moveNoButtonRandom();
+          }
+        },
+        { passive: true }
+      );
+
+      // If somehow clicked: playful alert + jump
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        alert("Oops. Nice try, Grhitha 😌 Try Again.");
+        moveNoButtonRandom();
+      });
+
+      // Initial placement after layout
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          moveNoButtonRandom();
+        }, 700);
+      });
+
+      /* --------------------------------------------------
+         YES BUTTON: MAIN CELEBRATION
+      -------------------------------------------------- */
+      function createSparkleBurst(parentEl) {
+        const burst = document.createElement("div");
+        burst.className = "sparkle-burst";
+
+        const count = 16;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement("div");
+          dot.className = "sparkle-dot";
+
+          const angle = (i / count) * Math.PI * 2;
+          const radius = 60 + Math.random() * 40;
+          const x = Math.cos(angle) * radius + 50;
+          const y = Math.sin(angle) * radius + 50;
+
+          dot.style.left = x + "%";
+          dot.style.top = y + "%";
+          dot.style.animationDelay = (Math.random() * 0.6).toFixed(2) + "s";
+
+          burst.appendChild(dot);
+        }
+
+        parentEl.appendChild(burst);
+
+        // Clean up after animation
+        setTimeout(() => burst.remove(), 2200);
+      }
+
+      yesBtn.addEventListener("click", () => {
+        // Switch to celebration background + slight zoom
+        body.classList.remove("phase-main");
+        body.classList.add("phase-celebrate");
+
+        // Hide NO button (no more escape)
+        noBtn.style.opacity = "0";
+        noBtn.style.pointerEvents = "none";
+
+        // Replace main content with final celebration text
+        mainContent.innerHTML = `
+          <h1 class="celebrate-text-main">
+            SHE SAID YESSSS 💖😭
+            <div class="sparkle-burst"></div>
+          </h1>
+          <p class="celebrate-sub">
+            Grhitha just made this Chirkut the luckiest guy alive ✨
+          </p>
+          <p class="celebrate-sub-small">
+            Our story officially begins now ❤️
+          </p>
+        `;
+
+        // Add sparkle burst to new main heading
+        const newMainHeading = mainContent.querySelector(".celebrate-text-main");
+        createSparkleBurst(newMainHeading);
+
+        // Confetti for ~5 seconds
+        startConfetti(5000);
+
+        // Dramatically increase heart particles
+        addCelebrationHearts(34);
+
+        // Add even more floating hearts (background) for chaos
+        createInitialHearts(12);
+      });
+
+      /* --------------------------------------------------
+         INITIALIZATION
+      -------------------------------------------------- */
+      createInitialHearts(16); // small gentle hearts from the start
+      startLoadingPhase();
+    })();
+  </script>
+</body>
+</html>
